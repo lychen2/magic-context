@@ -244,6 +244,30 @@ describe("Pi Magic Context commands", () => {
 		expect(customCalls[0]?.options).toMatchObject({ overlay: true });
 	});
 
+	it("delivers /ctx-status to an RPC UI without terminal overlays", async () => {
+		const db = createDb();
+		const { pi, handlers, sent } = createMockPi();
+		const notification = Promise.withResolvers<string>();
+		const ctx: MockCommandContext = {
+			...createCtx(),
+			hasUI: true,
+			mode: "rpc",
+			ui: {
+				async custom() {},
+				notify: notification.resolve,
+			},
+		};
+		registerCtxStatusCommand(pi as never, {
+			db,
+			projectIdentity: "/tmp/project",
+		});
+
+		await handlers.get("ctx-status")?.("", ctx);
+
+		expect(sent).toHaveLength(1);
+		expect(await notification.promise).toContain("Magic Context Status");
+	});
+
 	it("reports an empty Pi model chain loudly in /ctx-status", async () => {
 		const db = createDb();
 		const { pi, handlers, sent } = createMockPi();

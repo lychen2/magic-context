@@ -122,7 +122,8 @@ export function registerCtxStatusCommand(
 			}
 
 			try {
-				if (ctx.hasUI) {
+				// OMP's RPC UI exposes notifications but cannot render the terminal overlay.
+				if (ctx.hasUI && ctx.mode !== "rpc") {
 					if (currentDeps.modelChainWarning)
 						ctx.ui.notify(currentDeps.modelChainWarning, "error");
 					await showStatusDialog(pi, ctx, currentDeps);
